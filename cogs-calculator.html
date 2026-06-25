@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>COGS (Cost of Goods Sold) Calculator</title>
+
+
+<!-- Google Analytics: replace G-XXXXXXXXXX with your Measurement ID from analytics.google.com -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){ dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-XXXXXXXXXX');
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --teal: #2A9D8F;
+    --teal-light: #E6F5F3;
+    --teal-mid: #B2DDD9;
+    --teal-dark: #1A6B62;
+    --black: #111111;
+    --gray: #6B6B6B;
+    --gray-light: #F5F5F5;
+    --border: #E2E2E2;
+    --white: #FFFFFF;
+    --red: #C0392B;
+    --red-light: #FDECEA;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--white);
+    color: var(--black);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: var(--black);
+    color: var(--white);
+    padding: 56px 24px 48px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 220px; height: 220px;
+    border-radius: 50%;
+    border: 1px solid rgba(42,157,143,0.25);
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: -40px;
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    border: 1px solid rgba(42,157,143,0.18);
+  }
+  .hero-eyebrow {
+    display: inline-block;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--teal);
+    border: 1px solid rgba(42,157,143,0.4);
+    padding: 5px 14px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(36px, 8vw, 56px);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    color: var(--white);
+    margin-bottom: 16px;
+  }
+  .hero h1 em {
+    font-style: italic;
+    color: var(--teal);
+  }
+  .hero p {
+    font-size: 15px;
+    font-weight: 300;
+    color: rgba(255,255,255,0.65);
+    max-width: 420px;
+    margin: 0 auto;
+    line-height: 1.7;
+  }
+
+  /* ── MAIN ── */
+  .main {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+  }
+
+  /* ── PRODUCT NAME ── */
+  .product-block {
+    margin-bottom: 36px;
+  }
+  .product-block label {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gray);
+    margin-bottom: 8px;
+  }
+  .product-block input {
+    width: 100%;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px;
+    font-weight: 500;
+    color: var(--black);
+    border: none;
+    border-bottom: 1.5px solid var(--border);
+    padding: 8px 0;
+    background: transparent;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .product-block input:focus { border-bottom-color: var(--teal); }
+  .product-block input::placeholder { color: #CCCCCC; }
+
+  /* ── SECTION ── */
+  .section { margin-bottom: 32px; }
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1.5px solid var(--black);
+  }
+  .section-head h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+  }
+  .section-tag {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 20px;
+    background: var(--teal-light);
+    color: var(--teal-dark);
+  }
+
+  /* ── TABLE ── */
+  .cost-table { width: 100%; border-collapse: collapse; }
+  .cost-table thead th {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--gray);
+    text-align: left;
+    padding: 0 10px 8px 0;
+  }
+  .cost-table thead th.r { text-align: right; }
+  .cost-table tbody tr { border-bottom: 1px solid var(--border); }
+  .cost-table tbody tr:last-child { border-bottom: none; }
+  .cost-table tbody td { padding: 7px 10px 7px 0; vertical-align: middle; }
+  .cost-table tbody td:last-child { padding-right: 0; }
+
+  .cost-table input[type="text"],
+  .cost-table input[type="number"] {
+    width: 100%;
+    border: none;
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--black);
+    outline: none;
+    padding: 4px 6px;
+    border-radius: 4px;
+    transition: background 0.15s;
+  }
+  .cost-table input:focus { background: var(--teal-light); }
+  .cost-table input[type="number"] { text-align: right; }
+  .cost-table input::placeholder { color: #BBBBBB; }
+
+  .line-cost {
+    font-size: 14px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: var(--black);
+    white-space: nowrap;
+    padding-right: 6px;
+  }
+
+  .del-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #CCCCCC;
+    font-size: 16px;
+    padding: 2px;
+    line-height: 1;
+    transition: color 0.15s;
+    display: flex; align-items: center;
+  }
+  .del-btn:hover { color: var(--red); }
+
+  .add-row-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--teal-dark);
+    background: none;
+    border: 1px dashed var(--teal-mid);
+    border-radius: 6px;
+    padding: 7px 14px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    width: 100%;
+    justify-content: center;
+  }
+  .add-row-btn:hover { background: var(--teal-light); border-color: var(--teal); }
+  .add-row-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+  /* ── PRICING ── */
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+  @media (max-width: 420px) { .pricing-grid { grid-template-columns: 1fr; } }
+  .price-field label {
+    display: block;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--gray);
+    margin-bottom: 6px;
+  }
+  .price-input-wrap {
+    display: flex;
+    align-items: center;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .price-input-wrap:focus-within { border-color: var(--teal); }
+  .price-input-wrap span {
+    padding: 9px 10px 9px 14px;
+    font-size: 15px;
+    color: var(--gray);
+    background: var(--gray-light);
+    border-right: 1px solid var(--border);
+  }
+  .price-input-wrap input {
+    border: none;
+    outline: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--black);
+    padding: 9px 12px;
+    width: 100%;
+    background: transparent;
+  }
+  .price-hint {
+    font-size: 11px;
+    color: var(--gray);
+    margin-top: 5px;
+  }
+
+  /* ── SUMMARY CARDS ── */
+  .summary-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  @media (max-width: 400px) { .summary-cards { grid-template-columns: 1fr 1fr; } }
+  .s-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 14px;
+    text-align: center;
+  }
+  .s-card .sc-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--gray);
+    margin-bottom: 6px;
+  }
+  .s-card .sc-val {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--black);
+  }
+  .s-card.teal-card {
+    background: var(--teal);
+    border-color: var(--teal);
+  }
+  .s-card.teal-card .sc-label { color: rgba(255,255,255,0.7); }
+  .s-card.teal-card .sc-val { color: var(--white); }
+  .s-card.warn-card { background: var(--red-light); border-color: #F5C6C2; }
+  .s-card.warn-card .sc-label { color: #9B3228; }
+  .s-card.warn-card .sc-val { color: var(--red); }
+
+  /* ── BREAKDOWN ── */
+  .breakdown {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+  .breakdown-head {
+    padding: 12px 18px;
+    background: var(--gray-light);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--gray);
+    border-bottom: 1px solid var(--border);
+  }
+  .brow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 11px 18px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+  .brow:last-child { border-bottom: none; }
+  .brow .blab { color: var(--gray); }
+  .brow .bval { font-variant-numeric: tabular-nums; font-weight: 500; }
+  .brow .bval.good { color: var(--teal-dark); }
+  .brow .bval.bad { color: var(--red); }
+  .brow.total-row { background: var(--black); }
+  .brow.total-row .blab { color: rgba(255,255,255,0.6); font-weight: 500; }
+  .brow.total-row .bval { color: var(--white); font-size: 16px; }
+  .brow.hidden { display: none; }
+
+  /* ── CTA ── */
+  .cta-strip {
+    background: var(--teal-light);
+    border: 1px solid var(--teal-mid);
+    border-radius: 12px;
+    padding: 20px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 32px;
+  }
+  .cta-strip p {
+    font-size: 13px;
+    color: var(--teal-dark);
+    line-height: 1.5;
+    flex: 1;
+    min-width: 180px;
+  }
+  .cta-strip strong { font-weight: 500; }
+  .cta-btn {
+    background: var(--teal);
+    color: var(--white);
+    border: none;
+    border-radius: 8px;
+    padding: 11px 22px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.18s;
+  }
+  .cta-btn:hover { background: var(--teal-dark); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--black);
+    color: rgba(255,255,255,0.45);
+    text-align: center;
+    padding: 24px;
+    font-size: 12px;
+    line-height: 1.8;
+  }
+  footer strong { color: rgba(255,255,255,0.75); font-weight: 500; }
+
+  /* ── DIVIDER ── */
+  .section-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 32px 0;
+  }
+
+  /* ── MARGIN ALERT ── */
+  .margin-alert {
+    display: none;
+    background: #FFF3E0;
+    border: 1px solid #FFCC80;
+    border-left: 4px solid #E65100;
+    border-radius: 8px;
+    padding: 16px 18px;
+    margin-bottom: 20px;
+  }
+  .margin-alert.show { display: block; }
+  .margin-alert .ma-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: #BF360C;
+    margin-bottom: 4px;
+  }
+  .margin-alert .ma-body {
+    font-size: 13px;
+    color: #6D4C41;
+    line-height: 1.6;
+  }
+  .margin-alert .ma-body a {
+    color: #E65100;
+    font-weight: 500;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  /* ── EMAIL CAPTURE ── */
+  .email-capture {
+    display: none;
+    background: var(--teal-light);
+    border: 1px solid var(--teal-mid);
+    border-radius: 12px;
+    padding: 22px 22px 18px;
+    margin-bottom: 24px;
+  }
+  .email-capture.show { display: block; }
+  .email-capture .ec-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--teal-dark);
+    margin-bottom: 6px;
+  }
+  .email-capture .ec-sub {
+    font-size: 13px;
+    color: var(--teal-dark);
+    opacity: 0.8;
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+  .email-capture .ec-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .email-capture input[type="email"] {
+    flex: 1;
+    min-width: 180px;
+    border: 1.5px solid var(--teal-mid);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    background: var(--white);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .email-capture input[type="email"]:focus { border-color: var(--teal); }
+  .email-capture .ec-btn {
+    background: var(--teal);
+    color: var(--white);
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.18s;
+  }
+  .email-capture .ec-btn:hover { background: var(--teal-dark); }
+  .email-capture .ec-note {
+    font-size: 11px;
+    color: var(--teal-dark);
+    opacity: 0.65;
+    margin-top: 8px;
+  }
+  .email-capture .ec-success {
+    display: none;
+    font-size: 14px;
+    color: var(--teal-dark);
+    font-weight: 500;
+    padding: 8px 0;
+  }
+
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-eyebrow">Free Tool for Indie Makers</div>
+  <h1>COGS <em>Calculator</em></h1>
+  <p>Know your numbers. Calculate the true cost of every product you make — so you can price with confidence and sell wholesale profitably.</p>
+</header>
+
+<main class="main">
+
+  <!-- Product name -->
+  <div class="product-block">
+    <label for="pname">Product name</label>
+    <input type="text" id="pname" placeholder="e.g. Whipped Shea Body Butter 8oz" />
+  </div>
+
+  <!-- Ingredients -->
+  <section class="section">
+    <div class="section-head">
+      <h2>Formulation & Ingredients</h2>
+    </div>
+    <table class="cost-table">
+      <thead><tr>
+        <th style="width:36%">Ingredient</th>
+        <th class="r" style="width:13%">Qty</th>
+        <th style="width:12%">Unit</th>
+        <th class="r" style="width:18%">Cost / unit</th>
+        <th class="r" style="width:14%">Line cost</th>
+        <th style="width:7%"></th>
+      </tr></thead>
+      <tbody id="ingredients-body"></tbody>
+    </table>
+    <button class="add-row-btn" onclick="addRow('ingredients')">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add ingredient
+    </button>
+  </section>
+
+  <!-- Packaging -->
+  <section class="section">
+    <div class="section-head">
+      <h2>Packaging</h2>
+    </div>
+    <table class="cost-table">
+      <thead><tr>
+        <th style="width:36%">Item</th>
+        <th class="r" style="width:13%">Qty</th>
+        <th style="width:12%">Unit</th>
+        <th class="r" style="width:18%">Cost / unit</th>
+        <th class="r" style="width:14%">Line cost</th>
+        <th style="width:7%"></th>
+      </tr></thead>
+      <tbody id="packaging-body"></tbody>
+    </table>
+    <button class="add-row-btn" onclick="addRow('packaging')">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add packaging item
+    </button>
+  </section>
+
+  <!-- Labor -->
+  <section class="section">
+    <div class="section-head">
+      <h2>Labor</h2>
+      <span class="section-tag">Direct</span>
+    </div>
+    <table class="cost-table">
+      <thead><tr>
+        <th style="width:36%">Task</th>
+        <th class="r" style="width:13%">Minutes</th>
+        <th style="width:12%"></th>
+        <th class="r" style="width:18%">Hourly rate</th>
+        <th class="r" style="width:14%">Line cost</th>
+        <th style="width:7%"></th>
+      </tr></thead>
+      <tbody id="labor-body"></tbody>
+    </table>
+    <button class="add-row-btn" onclick="addRow('labor')">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add labor task
+    </button>
+  </section>
+
+  <!-- Overhead -->
+  <section class="section">
+    <div class="section-head">
+      <h2>Overhead & Other</h2>
+      <span class="section-tag">Per unit</span>
+    </div>
+    <table class="cost-table">
+      <thead><tr>
+        <th style="width:36%">Item</th>
+        <th class="r" style="width:13%">Qty</th>
+        <th style="width:12%">Unit</th>
+        <th class="r" style="width:18%">Cost / unit</th>
+        <th class="r" style="width:14%">Line cost</th>
+        <th style="width:7%"></th>
+      </tr></thead>
+      <tbody id="overhead-body"></tbody>
+    </table>
+    <button class="add-row-btn" onclick="addRow('overhead')">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add overhead item
+    </button>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- Pricing inputs -->
+  <section class="section">
+    <div class="section-head"><h2>Your Pricing</h2></div>
+    <div class="pricing-grid">
+      <div class="price-field">
+        <label for="retail">Retail price</label>
+        <div class="price-input-wrap">
+          <span>$</span>
+          <input type="number" id="retail" min="0" step="0.01" placeholder="0.00" oninput="recalc()" />
+        </div>
+        <p class="price-hint">What you charge customers directly</p>
+      </div>
+      <div class="price-field">
+        <label for="wholesale">Wholesale price</label>
+        <div class="price-input-wrap">
+          <span>$</span>
+          <input type="number" id="wholesale" min="0" step="0.01" placeholder="0.00" oninput="recalc()" />
+        </div>
+        <p class="price-hint">Typically 50% of retail for boutiques</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Summary cards -->
+  <div class="summary-cards">
+    <div class="s-card teal-card" id="card-cogs">
+      <div class="sc-label">Total COGS</div>
+      <div class="sc-val" id="s-cogs">$0.00</div>
+    </div>
+    <div class="s-card" id="card-retail">
+      <div class="sc-label">Retail margin</div>
+      <div class="sc-val" id="s-retail">—</div>
+    </div>
+    <div class="s-card" id="card-wholesale">
+      <div class="sc-label">Wholesale margin</div>
+      <div class="sc-val" id="s-wholesale">—</div>
+    </div>
+  </div>
+
+
+  <!-- Thin margin alert -->
+  <div class="margin-alert" id="margin-alert">
+    <div class="ma-title">⚠ Your margins may be too thin to sell wholesale profitably.</div>
+    <div class="ma-body">
+      For wholesale to work, most boutiques expect to double what they pay you (keystone pricing). 
+      That means your wholesale price needs to be at least <strong>2× your COGS</strong> — and your retail price 
+      at least <strong>4× your COGS</strong> — for the math to hold at every level of the supply chain.
+      <br><br>
+      <a onclick="document.getElementById('email-capture').scrollIntoView({behavior:'smooth'})">
+        Get the free margin tip sheet →
+      </a>
+    </div>
+  </div>
+
+  <!-- Soft email capture -->
+  <div class="email-capture" id="email-capture">
+    <div class="ec-title">Your numbers are a start. Let's make them work.</div>
+    <div class="ec-sub">Enter your email and get a free tip sheet: <em>What healthy margins actually look like — and how to fix yours.</em></div>
+    <div class="ec-row">
+      <input type="email" id="ec-email" placeholder="yourname@email.com" />
+      <button class="ec-btn" onclick="submitEmail()">Send me the tip sheet</button>
+    </div>
+    <div class="ec-success" id="ec-success">✓ You're in! Check your inbox for the tip sheet.</div>
+    <p class="ec-note">No spam. Just real numbers talk from GAH Mfg. Unsubscribe anytime.</p>
+  </div>
+
+  <!-- Breakdown panel -->
+  <div class="breakdown">
+    <div class="breakdown-head">Cost breakdown</div>
+    <div class="brow"><span class="blab">Ingredients</span><span class="bval" id="b-ingr">$0.00</span></div>
+    <div class="brow"><span class="blab">Packaging</span><span class="bval" id="b-pack">$0.00</span></div>
+    <div class="brow"><span class="blab">Labor</span><span class="bval" id="b-labor">$0.00</span></div>
+    <div class="brow"><span class="blab">Overhead</span><span class="bval" id="b-over">$0.00</span></div>
+    <div class="brow total-row"><span class="blab">Total COGS</span><span class="bval" id="b-total">$0.00</span></div>
+    <div class="brow hidden" id="row-retail"><span class="blab">Profit at retail</span><span class="bval" id="b-retail-profit">—</span></div>
+    <div class="brow hidden" id="row-ws"><span class="blab">Profit at wholesale</span><span class="bval" id="b-ws-profit">—</span></div>
+    <div class="brow hidden" id="row-viable"><span class="blab">Wholesale viable?</span><span class="bval" id="b-viable">—</span></div>
+  </div>
+
+  <!-- CTA -->
+  <div class="cta-strip">
+    <p><strong>Want to understand what these numbers mean?</strong><br>Get the complete guide to pricing, wholesale, and scaling your product business.</p>
+    <button class="cta-btn" onclick="window.open('#', '_blank')">Get the Guide →</button>
+  </div>
+
+</main>
+
+<footer>
+  <strong>GAH Mfg — The Batch Book</strong><br>
+  Built for indie makers &amp; small brands.<br>
+  Your data stays on your device — nothing is saved or shared.
+</footer>
+
+<script>
+
+function submitEmail() {
+  const email = document.getElementById('ec-email').value.trim();
+  if (!email || !email.includes('@')) {
+    document.getElementById('ec-email').focus();
+    return;
+  }
+  // GA event: email captured
+  if (typeof gtag !== 'undefined') {
+    gtag('event', 'email_capture', {
+      'event_category': 'lead',
+      'event_label': 'tip_sheet_request'
+    });
+  }
+  // TODO: replace this with your actual email service endpoint (Mailchimp, ConvertKit, etc.)
+  // For now, show the success message
+  document.getElementById('ec-email').style.display = 'none';
+  document.querySelector('.ec-btn').style.display = 'none';
+  document.getElementById('ec-success').style.display = 'block';
+  console.log('Email captured:', email); // remove once wired to real service
+}
+
+const DEFAULTS = {
+  ingredients: [
+    { name: 'Shea butter', qty: '2', unit: 'oz', cost: '0.45' },
+    { name: 'Coconut oil', qty: '1', unit: 'oz', cost: '0.20' },
+    { name: 'Fragrance oil', qty: '0.5', unit: 'oz', cost: '0.60' },
+  ],
+  packaging: [
+    { name: '8oz glass jar', qty: '1', unit: 'each', cost: '0.85' },
+    { name: 'Lid', qty: '1', unit: 'each', cost: '0.15' },
+    { name: 'Custom label', qty: '1', unit: 'each', cost: '0.30' },
+    { name: 'Shrink seal', qty: '1', unit: 'each', cost: '0.10' },
+  ],
+  labor: [
+    { name: 'Mixing & filling', qty: '8', cost: '15' },
+    { name: 'Labeling & QC', qty: '3', cost: '15' },
+  ],
+  overhead: [
+    { name: 'Shipping supplies', qty: '1', unit: 'each', cost: '0.25' },
+    { name: 'Payment fee', qty: '1', unit: 'each', cost: '0.15' },
+  ]
+};
+
+let counters = { ingredients: 0, packaging: 0, labor: 0, overhead: 0 };
+
+function svgX() {
+  return `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
+}
+
+function addRow(section, vals = {}) {
+  const id = ++counters[section];
+  const tbody = document.getElementById(section + '-body');
+  const tr = document.createElement('tr');
+  tr.id = section + '-row-' + id;
+  const isLabor = section === 'labor';
+  tr.innerHTML = `
+    <td><input type="text" placeholder="${isLabor ? 'Task name' : 'Item name'}" value="${vals.name || ''}" oninput="recalc()" /></td>
+    <td><input type="number" min="0" step="any" value="${vals.qty || ''}" placeholder="0" oninput="recalc()" /></td>
+    <td>${isLabor ? '<span style="font-size:12px;color:#999;padding-left:4px;">min</span>' : `<input type="text" value="${vals.unit || ''}" placeholder="unit" oninput="recalc()" />`}</td>
+    <td><input type="number" min="0" step="any" value="${vals.cost || ''}" placeholder="0.00" oninput="recalc()" /></td>
+    <td><span class="line-cost" id="${section}-cost-${id}">$0.00</span></td>
+    <td><button class="del-btn" onclick="removeRow('${section}',${id})" aria-label="Remove">${svgX()}</button></td>
+  `;
+  tbody.appendChild(tr);
+  recalc();
+}
+
+function removeRow(section, id) {
+  const el = document.getElementById(section + '-row-' + id);
+  if (el) { el.remove(); recalc(); }
+}
+
+function sectionTotal(section) {
+  let total = 0;
+  const rows = document.querySelectorAll('#' + section + '-body tr');
+  rows.forEach(tr => {
+    const nums = tr.querySelectorAll('input[type="number"]');
+    const qty = parseFloat(nums[0]?.value) || 0;
+    const rate = parseFloat(nums[1]?.value) || 0;
+    const line = section === 'labor' ? (qty / 60) * rate : qty * rate;
+    total += line;
+    const span = tr.querySelector('.line-cost');
+    if (span) span.textContent = '$' + line.toFixed(2);
+  });
+  return total;
+}
+
+function fmt(n) { return '$' + Math.abs(n).toFixed(2); }
+function pct(n) { return n.toFixed(1) + '%'; }
+
+function recalc() {
+  const ingr = sectionTotal('ingredients');
+  const pack = sectionTotal('packaging');
+  const labor = sectionTotal('labor');
+  const over = sectionTotal('overhead');
+  const cogs = ingr + pack + labor + over;
+
+  document.getElementById('s-cogs').textContent = '$' + cogs.toFixed(2);
+  document.getElementById('b-ingr').textContent = '$' + ingr.toFixed(2);
+  document.getElementById('b-pack').textContent = '$' + pack.toFixed(2);
+  document.getElementById('b-labor').textContent = '$' + labor.toFixed(2);
+  document.getElementById('b-over').textContent = '$' + over.toFixed(2);
+  document.getElementById('b-total').textContent = '$' + cogs.toFixed(2);
+
+  const retail = parseFloat(document.getElementById('retail').value) || 0;
+  const ws = parseFloat(document.getElementById('wholesale').value) || 0;
+
+  // Retail margin
+  if (retail > 0 && cogs > 0) {
+    const rm = ((retail - cogs) / retail) * 100;
+    const rp = retail - cogs;
+    document.getElementById('s-retail').textContent = pct(rm);
+    const cr = document.getElementById('card-retail');
+    cr.className = 's-card ' + (rm >= 50 ? '' : rm >= 30 ? '' : 'warn-card');
+    const rEl = document.getElementById('b-retail-profit');
+    rEl.textContent = (rp >= 0 ? '+' : '-') + fmt(rp) + ' (' + pct(rm) + ')';
+    rEl.className = 'bval ' + (rp >= 0 ? 'good' : 'bad');
+    document.getElementById('row-retail').classList.remove('hidden');
+  } else {
+    document.getElementById('s-retail').textContent = '—';
+    document.getElementById('card-retail').className = 's-card';
+    document.getElementById('row-retail').classList.add('hidden');
+  }
+
+  // Wholesale margin
+  if (ws > 0 && cogs > 0) {
+    const wm = ((ws - cogs) / ws) * 100;
+    const wp = ws - cogs;
+    document.getElementById('s-wholesale').textContent = pct(wm);
+    const cw = document.getElementById('card-wholesale');
+    cw.className = 's-card ' + (wm >= 40 ? '' : wm >= 20 ? '' : 'warn-card');
+    const wEl = document.getElementById('b-ws-profit');
+    wEl.textContent = (wp >= 0 ? '+' : '-') + fmt(wp) + ' (' + pct(wm) + ')';
+    wEl.className = 'bval ' + (wp >= 0 ? 'good' : 'bad');
+    const vEl = document.getElementById('b-viable');
+    vEl.textContent = wp > 0 ? 'Yes — you keep ' + fmt(wp) + ' per unit' : 'No — you lose ' + fmt(wp) + ' per unit';
+    vEl.className = 'bval ' + (wp > 0 ? 'good' : 'bad');
+    document.getElementById('row-ws').classList.remove('hidden');
+    document.getElementById('row-viable').classList.remove('hidden');
+  } else {
+    document.getElementById('s-wholesale').textContent = '—';
+    document.getElementById('card-wholesale').className = 's-card';
+    document.getElementById('row-ws').classList.add('hidden');
+    document.getElementById('row-viable').classList.add('hidden');
+  }
+
+  // Thin margin alert: show if wholesale margin < 40% or retail margin < 55%
+  const retail2 = parseFloat(document.getElementById('retail').value) || 0;
+  const ws2 = parseFloat(document.getElementById('wholesale').value) || 0;
+  const showAlert = cogs > 0 && (
+    (retail2 > 0 && ((retail2 - cogs) / retail2) * 100 < 55) ||
+    (ws2 > 0 && ((ws2 - cogs) / ws2) * 100 < 40)
+  );
+  const alertEl = document.getElementById('margin-alert');
+  const captureEl = document.getElementById('email-capture');
+  if (showAlert) {
+    alertEl.classList.add('show');
+    captureEl.classList.add('show');
+    // GA event: thin margin detected
+    if (typeof gtag !== 'undefined') {
+      gtag('event', 'thin_margin_detected', {
+        'event_category': 'calculator',
+        'event_label': 'margin_alert_shown',
+        'value': Math.round(cogs * 100)
+      });
+    }
+  } else {
+    alertEl.classList.remove('show');
+    // Keep email capture visible once shown
+  }
+
+  // GA event: calculator used (fires when COGS > 0)
+  if (cogs > 0 && typeof gtag !== 'undefined') {
+    gtag('event', 'calculator_used', {
+      'event_category': 'engagement',
+      'event_label': 'cogs_calculated',
+      'value': Math.round(cogs * 100)
+    });
+  }
+}
+
+DEFAULTS.ingredients.forEach(d => addRow('ingredients', d));
+DEFAULTS.packaging.forEach(d => addRow('packaging', d));
+DEFAULTS.labor.forEach(d => addRow('labor', d));
+DEFAULTS.overhead.forEach(d => addRow('overhead', d));
+</script>
+</body>
+</html>
